@@ -31,8 +31,8 @@ export class NvidiaClient {
    * Streaming chat — calls /api/nvidia-stream (SSE) and emits live events
    * via the onLog/onChunk callbacks. Returns the final content string.
    *
-   * This is the preferred path for gpt-oss-120b on Vercel because:
-   *   1. Edge runtime works for gpt-oss-120b (Node serverless hangs)
+   * This is the preferred path for Nemotron on Vercel because:
+   *   1. Edge runtime works for Nemotron (Node serverless hangs)
    *   2. Per-call 12s timeout + 1 retry fails fast with clear errors
    *   3. Live log/chunk events let the UI show progress in real time
    *
@@ -62,9 +62,9 @@ export class NvidiaClient {
         model: this.model,
         messages,
         temperature: 0.7,
-        // gpt-oss-20b hard output limit (ax-translator MODEL_MAX_TOKENS_CAP).
+        // Nemotron-3 Ultra output cap per call (ax-translator MODEL_MAX_TOKENS_CAP).
         // The route auto-continues on finish_reason:'length' for longer output.
-        max_tokens: 4096,
+        max_tokens: 8192,
       }),
     });
 
@@ -175,9 +175,9 @@ export class NvidiaClient {
         model: this.model,
         messages,
         temperature: 0.7,
-        // gpt-oss-20b hard output limit (ax-translator MODEL_MAX_TOKENS_CAP).
+        // Nemotron-3 Ultra output cap per call (ax-translator MODEL_MAX_TOKENS_CAP).
         // The route auto-continues on finish_reason:'length' for longer output.
-        max_tokens: 4096,
+        max_tokens: 8192,
       }),
     });
 

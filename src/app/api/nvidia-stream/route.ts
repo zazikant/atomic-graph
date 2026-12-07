@@ -8,7 +8,7 @@ import { NextRequest } from "next/server";
  *
  * Response: text/event-stream
  *   data: {"type":"stage-start","stage":"llm-call","ts":...}
- *   data: {"type":"log","line":"[nvidia] start  model=openai/gpt-oss-20b ...","ts":...}
+ *   data: {"type":"log","line":"[nvidia] start  model=nvidia/nemotron-3-ultra-550b-a55b ...","ts":...}
  *   data: {"type":"chunk","text":"...","ts":...}           // live tokens
  *   data: {"type":"log","line":"[nvidia] continue  round=1/3 ...","ts":...}
  *   data: {"type":"chunk","text":"...","ts":...}           // continuation tokens
@@ -17,7 +17,7 @@ import { NextRequest } from "next/server";
  *   data: {"type":"error","message":"...","ts":...}
  *
  * Each LLM call is a "controlled call":
- *   - 120s per-call hard timeout. gpt-oss on Vercel Edge can take 8-15s
+ *   - 120s per-call hard timeout. Nemotron on Vercel Edge can take 8-15s
  *     TTFB for larger outputs; 120s gives the model comfortable room.
  *     On Hobby Vercel kills the function at 30s first, so the effective
  *     budget is the 30s cap regardless.
@@ -35,7 +35,7 @@ import { NextRequest } from "next/server";
  *   truncation produces partial, unparseable JSON.
  *
  * Edge runtime: required because Vercel Node serverless path silently hangs on
- * gpt-oss models (confirmed via /api/debug on ax-translator). Edge uses a
+ * Nemotron models (confirmed via /api/debug on ax-translator). Edge uses a
  * different egress that works.
  *
  * The SSE stream flushes chunks as they arrive, so the browser sees live tokens
@@ -52,16 +52,17 @@ const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
 const CALL_TIMEOUT_MS = 120_000;
 const MAX_ATTEMPTS = 1;
 
-// gpt-oss-20b has a hard 4096-token output limit per call (ax-translator
+// Nemotron-3 Ultra has a hard 8192-token output limit per call (ax-translator
 // MODEL_MAX_TOKENS_CAP). Values above this are silently clamped or rejected
 // by the API — and oversized budgets invite marathon reasoning. We cap here;
 // the auto-continue loop below chains additional calls for longer outputs.
-const MODEL_MAX_TOKENS_CAP = 4096;
+const MODEL_MAX_TOKENS_CAP = 8192;
 
-// ax-translator DEFAULT_REASONING_EFFORT: 'low' keeps TTFB fast (~4-8s).
-// Without it gpt-oss-20b defaults to medium/high reasoning and can spend
-// 40s+ before the first content token — past Vercel Edge's 30s cap, which
-// killed every extract/link call (and every retry of it) the same way.
+// ax-translator DEFAULT_REASONING_EFFORT: 'low' keeps TTFB fast (~4s).
+// Nemotron-3's default 'high' reasoning burns the token budget on the
+// reasoning channel and can spend 40s+ before the first content token —
+// past Vercel Edge's 30s cap, which killed every extract/link call
+// (and every retry of it) the same way.
 const DEFAULT_REASONING_EFFORT = "low" as const;
 // Max auto-continue rounds when the model returns finish_reason === 'length'.
 // Each round re-calls the model with the partial output appended as an

@@ -62,10 +62,10 @@ export interface AppConfig {
   confidenceThreshold: number;
 }
 
-export type NvidiaModel = "openai/gpt-oss-20b";
+export type NvidiaModel = "nvidia/nemotron-3-ultra-550b-a55b";
 
 export const NVIDIA_MODELS: { value: NvidiaModel; label: string }[] = [
-  { value: "openai/gpt-oss-20b", label: "GPT-OSS 120B" },
+  { value: "nvidia/nemotron-3-ultra-550b-a55b", label: "NVIDIA Nemotron Ultra 550B" },
 ];
 
 // ─── Cluster Colour Palette ──────────────────────────────────

@@ -3,9 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
 
 // Edge runtime — Vercel's Node serverless path silently hangs on
-// openai/gpt-oss models (confirmed via extensive testing on the sister
+// Nemotron models (confirmed via extensive testing on the sister
 // project ax-translator). Edge uses a different egress that works.
-// Streaming (stream:true + drain) is required because gpt-oss emits a
+// Streaming (stream:true + drain) is required because Nemotron emits a
 // long reasoning_content buffer before the final answer, and Vercel's
 // fetch appears to hold non-streamed responses until the entire payload
 // is ready.
@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 // ─── Retry Configuration ────────────────────────────────────
 // Edge runtime cap is 30s. With 2s backoff × 2 retries we still leave
-// room for one full NVIDIA call (~5-10s on gpt-oss).
+// room for one full NVIDIA call (~5-10s on Nemotron).
 const MAX_RETRIES = 2;
 const RETRY_DELAY_MS = 2_000;
 
@@ -209,7 +209,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const effectiveMaxTokens = Math.min(max_tokens ?? 4096, 4096); // MODEL_MAX_TOKENS_CAP — gpt-oss-20b hard limit (ax-translator pattern)
+    const effectiveMaxTokens = Math.min(max_tokens ?? 8192, 8192); // MODEL_MAX_TOKENS_CAP — Nemotron-3 Ultra per-call limit (ax-translator pattern)
     const maxContinuations = DEFAULT_MAX_CONTINUATIONS;
 
     // ─── Auto-continue loop ──────────────────────────────────
@@ -231,7 +231,7 @@ export async function POST(request: NextRequest) {
         temperature: temperature ?? 0.7,
         max_tokens: effectiveMaxTokens,
         reasoning_effort: "low", // ax-translator DEFAULT_REASONING_EFFORT — fast TTFB
-        stream: true, // Streaming required — gpt-oss hangs on Vercel with stream:false
+        stream: true, // Streaming required — Nemotron hangs on Vercel with stream:false
       });
 
       // ─── Retry Loop (per round) ───────────────────────────

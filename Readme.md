@@ -12,7 +12,7 @@ All requests use the same base body shape:
 ```json
 {
   "apiKey": "YOUR_NVIDIA_API_KEY",
-  "model": "openai/gpt-oss-120b",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
   "messages": [
     { "role": "system", "content": "<SYSTEM_PROMPT>" },
     { "role": "user", "content": "<USER_PROMPT>" }

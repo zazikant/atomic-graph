@@ -46,7 +46,7 @@ export function NotesInput({ onGraphGenerated }: NotesInputProps) {
           addIterationLog(log);
         },
         {
-          // Streaming ON by default — required for gpt-oss-120b on Vercel
+          // Streaming ON by default — required for Nemotron on Vercel
           // (Node serverless path silently hangs). Routes through
           // /api/nvidia-stream (Edge runtime, 12s timeout × 2 attempts,
           // live log + chunk events).

@@ -82,7 +82,7 @@ export interface AXPipelineOptions {
   /**
    * Route LLM calls through /api/nvidia-stream (SSE) instead of /api/nvidia.
    * Default: true — Vercel's Node serverless path silently hangs on
-   * gpt-oss-120b, so streaming via Edge runtime is the only reliable path.
+   * Nemotron-3 Ultra, so streaming via Edge runtime is the only reliable path.
    * Each call has a 12s timeout × 2 attempts, with structured log + chunk
    * events streamed to the browser so the user sees live progress.
    *
@@ -107,13 +107,13 @@ export class AXPipeline {
     this.client = new NvidiaClient(apiKey, model);
     this.onIteration = onIteration;
     this.streamCallbacks = options.streamCallbacks ?? {};
-    // Default: streaming ON. Required for gpt-oss-120b on Vercel.
+    // Default: streaming ON. Required for Nemotron on Vercel.
     this.useStreaming = options.useStreaming ?? true;
   }
 
   /**
    * Routes an LLM call. By default uses the streaming path
-   * (/api/nvidia-stream on Edge runtime) because gpt-oss-120b hangs on
+   * (/api/nvidia-stream on Edge runtime) because Nemotron hangs on
    * Vercel's Node serverless. Streaming also gives live log + chunk events
    * for the UI's terminal-style log viewer.
    *
@@ -467,7 +467,7 @@ ${chunk}`;
 
     // ─── Large input: chunked extraction ──────────────────────
     // ─── Vercel Edge 30s cap warning ────────────────────────────
-    // Each chunk takes ~5-10s on gpt-oss-120b (plus 18s timeout if it
+    // Each chunk takes ~5-10s on Nemotron (plus 18s timeout if it
     // hangs). Sequential chunks WILL blow past Vercel Edge's 30s function
     // cap after 2-3 chunks. We can't parallelize (NVIDIA rate-limits),
     // so we warn the user upfront and reduce per-call timeout for
